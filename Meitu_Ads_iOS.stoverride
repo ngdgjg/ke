@@ -1,8 +1,16 @@
-name: 美图秀秀去广告·素材保存兼容版
-desc: 仅拦截三个美图推广主机，素材下载与第三方激励视频按原配置分流。
+name: 美图秀秀去广告·开屏修订版
+desc: 拦截推广主机与已知开屏素材路径。HTTPS 路径过滤需启用 Stash 的 HTTPS 解密并信任其证书。
 category: 去广告
 date: '2026-12-06'
 rules:
   - DOMAIN,gg.meitu.com,REJECT
   - DOMAIN,tuiguang.meitu.com,REJECT
   - DOMAIN,rabbit.tg.meitu.com,REJECT
+  - DOMAIN,adui.tg.meitu.com,REJECT
+http:
+  mitm:
+    - mea.meitudata.com
+  force-http-engine:
+    - 'mea.meitudata.com:80'
+  url-rewrite:
+    - '^https?://mea\.meitudata\.com(:80|:443)?/kaiping - reject'
