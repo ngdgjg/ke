@@ -1,0 +1,15 @@
+name: 迅雷去广告（iOS）
+desc: 拦截迅雷广告主机，过滤首页横幅接口。首页规则需开启 Stash HTTPS 解密。
+category: 去广告
+
+rules:
+  # 广告域名参考 AWAvenue-Ads-Rule
+  - DOMAIN,adsp.xunlei.com,REJECT
+
+http:
+  mitm:
+    - api-shoulei-ssl.xunlei.com
+  url-rewrite:
+    # 首页横幅接口参考可莉（lodepuly）的 XunLei_remove_ads 规则。
+    # 同时匹配带查询参数的请求，返回空 JSON 对象。
+    - '^https://api-shoulei-ssl\.xunlei\.com(:443)?/flowhub/v1/slots:batchGet/?(\?.*)?$ - reject-dict'
