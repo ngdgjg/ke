@@ -1,0 +1,9 @@
+name: Tailscale 家庭内网
+desc: 为 Stash 添加 Tailscale 节点，保留原有订阅和分流配置。首次使用请在节点菜单中登录 Tailscale。
+version: '1.0.0'
+
+proxies:
+  - name: Home-Tailscale
+    type: tailscale
+    hostname: iphone-stash
+    auto-route-disabled: false
