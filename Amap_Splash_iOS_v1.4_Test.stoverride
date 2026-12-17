@@ -1,0 +1,59 @@
+# iOS 高德地图开屏广告 · Stash 覆写
+# 只启用一份高德开屏覆写。HTTPS 路径匹配使用 Stash 当前已信任的 CA。
+# 实时开屏命中 reject-200 时，Stash 的改写日志可见 url-reject，响应为 200 空正文。
+# 旧版开屏同样可以在 HTTP 请求详情里核对。已下载到 App 的素材仍可能展示。
+# 开屏路径参考
+# https://raw.githubusercontent.com/ddgksf2013/Rewrite/refs/heads/master/AdBlock/AmapAds.conf
+# https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rewrite/Stash/AdvertisingLite/AdvertisingLite.stoverride
+
+name: 高德开屏广告拦截 v1.4 对照版
+desc: 保留 v1.3 拦截，只增加清理地图配置内嵌的两个开屏字段。与旧高德覆写二选一。
+category: 去广告
+date: '2026-12-17'
+version: '1.4.0'
+
+rules:
+  - 'AND,((DOMAIN-REGEX,^(m[0-9]+(-[a-z0-9-]+)?|center|amap-aos-info-nogw)\.amap\.com$),(NETWORK,UDP),(DST-PORT,443)),REJECT'
+  - 'AND,((DOMAIN,optimus-ads.amap.com),(NETWORK,UDP),(DST-PORT,443)),REJECT'
+
+http:
+  mitm:
+    - 'm*.amap.com'
+    - center.amap.com
+    - amap-aos-info-nogw.amap.com
+    - optimus-ads.amap.com
+  force-http-engine:
+    - 'm*.amap.com:80'
+    - 'center.amap.com:80'
+    - 'amap-aos-info-nogw.amap.com:80'
+    - 'optimus-ads.amap.com:80'
+    - 'amdc.m.taobao.com:80'
+  url-rewrite:
+    # 墨鱼配置中新增的 aos 开屏入口：覆盖有/无尾部斜杠、有/无查询参数。
+    - '^https?://(?:m[0-9]+(?:-[a-z0-9-]+)?|center|amap-aos-info-nogw)\.amap\.com(?::(?:80|443))?/ws/aos/alimama/splash_screen(?:_rt)?(?:/|\?|$) - reject-200'
+    # 旧版开屏接口在发送前拒绝，避免新格式的广告数据原样送达。
+    - '^https?://(?:m[0-9]+(?:-[a-z0-9-]+)?|center|amap-aos-info-nogw)\.amap\.com(?::(?:80|443))?/ws/valueadded/alimama/splash_screen(?:/|\?|$) - reject'
+    # blackmatrix7 收录的启动广告初始化。整合版改用空 JSON 响应。
+    - '^https?://m[0-9]+(?:-[a-z0-9-]+)?\.amap\.com(?::(?:80|443))?/ws/shield/dsp/app/startup/init(?:/|\?|$) - reject-dict'
+    # 仅拦广告素材目录，不封整站。
+    - '^https?://optimus-ads\.amap\.com(?::(?:80|443))?/uploadimg/ - reject-200'
+    # blackmatrix7 收录的高德 appkey 调度请求；不扩大到全部淘宝调度。
+    # 仅覆盖原规则有证据的 HTTP 场景；HTTPS 调度未在此启用 MitM。
+    - '^http://amdc\.m\.taobao\.com(?::80)?/amdc/mobileDispatch\?(?:[^#&]*&)*appkey=23782110(?:&|$) - reject'
+  body-rewrite:
+    # 在共享配置的 data 对象中移除开屏项目。字段名参考可莉规则在 Repcz/Tool 中的 Stash 版本。
+    # https://github.com/Repcz/Tool/blob/X/Stash/Override/Kelee/Amap_remove_ads.stoverride
+    - >-
+      ^https://m5\.amap\.com(:443)?/ws/shield/frogserver/aocs/updatable/1/?(\?|$) response-jq
+      def strip: del(.splash, .ai_splash);
+      if type == "object" and (.data | type) == "object" then
+      .data |= (del(.splashscreen, .SplashScreenControl, .splashview_config)
+      | if (.amap_basemap_config | type) == "object" then .amap_basemap_config |= (
+      if (.value | type) == "object" then .value |= strip
+      elif (.value | type) == "string" then .value |= (
+      . as $raw | (try fromjson catch null) as $obj |
+      if ($obj | type) == "object" and ($obj | has("splash") or has("ai_splash"))
+      then ($obj | strip | tojson) else $raw end)
+      else . end) else . end)
+      else . end
+
