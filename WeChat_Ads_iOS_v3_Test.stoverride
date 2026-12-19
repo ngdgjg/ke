@@ -1,0 +1,136 @@
+# WeChat iOS ad rules, test v3; 2026-12-19.
+# iOS Stash 3.2.5+ for inline JavaScript. Disable v2 and duplicate article
+# rules while testing. No remote JS, no request or response data logging.
+# Article reference: https://github.com/ShiinaWong/stash-configs/blob/main/docs/wechat-official-accounts-adblock.md
+# Media path reference: https://github.com/ShiinaWong/stash-configs/blob/main/loon/shiina-adblock-supplement.plugin
+# SF endpoint reference: https://github.com/ddgksf2013/Rewrite/blob/master/AdBlock/Applet.conf
+# Scope: known article fields, candidate ad media paths, SF mini-program promotion.
+# Does not remove Moments/Channels cards, change rewards, block shared domains,
+# change login/contacts/payments, or alter WeChat's native protocol.
+# Image directory is a heuristic, not a guaranteed ad-only channel. App may
+# leave a card or retry a media load. Test on device before adopting.
+
+name: 微信去广告·精确验证版 v3
+desc: 公众号广告字段、特定素材路径和顺丰推广接口；不保证清除朋友圈或视频号卡片。
+category: 去广告
+date: '2026-12-19'
+version: '3.0.0'
+
+http:
+  mitm:
+    - mp.weixin.qq.com
+    - wximg.wxs.qq.com
+    - wxsmw.wxs.qq.com
+    - ucmp.sf-express.com
+  force-http-engine:
+    - 'mp.weixin.qq.com:80'
+    - 'wximg.wxs.qq.com:80'
+    - 'wxsmw.wxs.qq.com:80'
+    - 'ucmp.sf-express.com:80'
+  url-rewrite:
+    - '^https?://wximg\.wxs\.qq\.com(?::(?:80|443))?/[0-9]+/[0-9]+/snscosdownload/(?:SH|SZ)/reserved/[A-Za-z0-9_-]+(?:\.(?:jpe?g|png|webp|gif|avif))?(?:\?[^#]*)?$ reject-img'
+    - '^https?://wxsmw\.wxs\.qq\.com(?::(?:80|443))?/[0-9]+/[0-9]+/snssvpdownload/(?:SH|SZ)/reserved/ads_svp_video__[A-Za-z0-9_.-]+\.mp4(?:\?[^#]*)?$ reject'
+    - '^https?://ucmp\.sf-express\.com(?::(?:80|443))?/proxy/operation-platform/info-flow-adver/query/?(?:\?[^#]*)?$ reject-200'
+  script:
+    - match: '^https?://mp\.weixin\.qq\.com(?::(?:80|443))?/mp/getappmsgad/?(?:\?[^#]*)?$'
+      name: wechat-article-ad-local-v3
+      type: response
+      require-body: true
+      timeout: 5
+      max-size: 2097152
+
+script-providers:
+  wechat-article-ad-local-v3:
+    payload: |
+      // Independent local implementation. No network or personal-data logging.
+      (() => {
+        let output = {};
+        let reason = 'unchanged';
+        try {
+          if (!/^https?:\/\/mp\.weixin\.qq\.com(?::(?:80|443))?\/mp\/getappmsgad\/?(?:\?[^#]*)?$/.test($request.url)) return;
+          // Stash exposes status; alternate runtimes may expose statusCode.
+          const status = $response.status !== undefined ? $response.status : $response.statusCode;
+          if (status !== undefined) {
+            const match = String(status).match(/^(?:HTTP\/\S+\s+)?(\d{3})(?:\s|$)/);
+            if (!match || Number(match[1]) < 200 || Number(match[1]) >= 300) { reason = 'http-status'; return; }
+          }
+          const text = $response.body;
+          if (typeof text !== 'string') { reason = 'no-text-body'; return; }
+          const root = JSON.parse(text);
+          const has = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
+          if (!root || typeof root !== 'object' || Array.isArray(root)) return;
+          const ok = v => v === 0 || v === '0';
+          if (has(root, 'ret') && !ok(root.ret)) { reason = 'api-error'; return; }
+          if (has(root, 'base_resp') &&
+              (!root.base_resp || !ok(root.base_resp.ret))) { reason = 'api-error'; return; }
+          const count = root.advertisement_num;
+          const countType = has(root, 'advertisement_num') &&
+            ((Number.isSafeInteger(count) && count >= 0) ||
+             (typeof count === 'string' && /^\d+$/.test(count)));
+          const listType = has(root, 'advertisement_info') && Array.isArray(root.advertisement_info);
+          if ((has(root, 'advertisement_num') && !countType) ||
+              (has(root, 'advertisement_info') && !listType)) { reason = 'unknown-ad-field-type'; return; }
+          const clearCount = countType && !/^0+$/.test(String(count));
+          const clearList = listType && root.advertisement_info.length > 0;
+          if (!clearCount && !clearList) {
+            reason = countType || listType ? 'already-empty' : 'no-known-ad-fields';
+            return;
+          }
+          // Parse root property spans; JSON.parse above validates the syntax.
+          let i = 0;
+          const space = () => { while (/\s/.test(text[i] || '') && i < text.length) i++; };
+          const string = () => {
+            const begin = i++;
+            while (i < text.length) {
+              if (text[i] === '\\') { i += 2; continue; }
+              if (text[i++] === '"') return text.slice(begin, i);
+            }
+            throw Error('string');
+          };
+          const value = () => {
+            if (text[i] === '"') { string(); return; }
+            if (text[i] === '{' || text[i] === '[') {
+              let depth = 0;
+              do {
+                if (text[i] === '"') { string(); continue; }
+                if (text[i] === '{' || text[i] === '[') depth++;
+                if (text[i] === '}' || text[i] === ']') depth--;
+                i++;
+              } while (depth && i < text.length);
+              return;
+            }
+            while (i < text.length && !/[,}\s]/.test(text[i])) i++;
+          };
+          space(); if (text[i++] !== '{') return;
+          const seen = new Set();
+          const edits = [];
+          for (;;) {
+            space(); if (text[i] === '}') break;
+            if (text[i] !== '"') return;
+            const key = JSON.parse(string());
+            if (seen.has(key)) return;
+            seen.add(key); space(); if (text[i++] !== ':') return;
+            space(); const begin = i; value(); const end = i;
+            if (key === 'advertisement_num' && clearCount) {
+              edits.push({begin, end, replacement: typeof count === 'string' ? '"0"' : '0'});
+            }
+            if (key === 'advertisement_info' && clearList) {
+              edits.push({begin, end, replacement: '[]'});
+            }
+            space(); if (text[i] === '}') break;
+            if (text[i++] !== ',') return;
+          }
+          if (edits.length !== Number(clearCount) + Number(clearList)) return;
+          let body = text;
+          edits.sort((a, b) => b.begin - a.begin).forEach(e => {
+            body = body.slice(0, e.begin) + e.replacement + body.slice(e.end);
+          });
+          output = {body};
+          reason = 'article-ad-fields-cleared';
+        } catch (_) {
+          reason = 'unrecognized-json';
+        } finally {
+          $done(output);
+          console.log('[WeChatAds-v3] ' + reason);
+        }
+      })();
