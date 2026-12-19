@@ -1,4 +1,5 @@
 # WeChat iOS ad rules, test v3; 2026-12-19.
+# v3.0.1: all URL rewrites use the documented three-field format: regex - action.
 # iOS Stash 3.2.5+ for inline JavaScript. Disable v2 and duplicate article
 # rules while testing. No remote JS, no request or response data logging.
 # Article reference: https://github.com/ShiinaWong/stash-configs/blob/main/docs/wechat-official-accounts-adblock.md
@@ -10,11 +11,11 @@
 # Image directory is a heuristic, not a guaranteed ad-only channel. App may
 # leave a card or retry a media load. Test on device before adopting.
 
-name: 微信去广告·精确验证版 v3
+name: 微信去广告·精确验证版 v3.0.1
 desc: 公众号广告字段、特定素材路径和顺丰推广接口；不保证清除朋友圈或视频号卡片。
 category: 去广告
 date: '2026-12-19'
-version: '3.0.0'
+version: '3.0.1'
 
 http:
   mitm:
@@ -28,9 +29,9 @@ http:
     - 'wxsmw.wxs.qq.com:80'
     - 'ucmp.sf-express.com:80'
   url-rewrite:
-    - '^https?://wximg\.wxs\.qq\.com(?::(?:80|443))?/[0-9]+/[0-9]+/snscosdownload/(?:SH|SZ)/reserved/[A-Za-z0-9_-]+(?:\.(?:jpe?g|png|webp|gif|avif))?(?:\?[^#]*)?$ reject-img'
-    - '^https?://wxsmw\.wxs\.qq\.com(?::(?:80|443))?/[0-9]+/[0-9]+/snssvpdownload/(?:SH|SZ)/reserved/ads_svp_video__[A-Za-z0-9_.-]+\.mp4(?:\?[^#]*)?$ reject'
-    - '^https?://ucmp\.sf-express\.com(?::(?:80|443))?/proxy/operation-platform/info-flow-adver/query/?(?:\?[^#]*)?$ reject-200'
+    - '^https?://wximg\.wxs\.qq\.com(?::(?:80|443))?/[0-9]+/[0-9]+/snscosdownload/(?:SH|SZ)/reserved/[A-Za-z0-9_-]+(?:\.(?:jpe?g|png|webp|gif|avif))?(?:\?[^#]*)?$ - reject-img'
+    - '^https?://wxsmw\.wxs\.qq\.com(?::(?:80|443))?/[0-9]+/[0-9]+/snssvpdownload/(?:SH|SZ)/reserved/ads_svp_video__[A-Za-z0-9_.-]+\.mp4(?:\?[^#]*)?$ - reject'
+    - '^https?://ucmp\.sf-express\.com(?::(?:80|443))?/proxy/operation-platform/info-flow-adver/query/?(?:\?[^#]*)?$ - reject-200'
   script:
     - match: '^https?://mp\.weixin\.qq\.com(?::(?:80|443))?/mp/getappmsgad/?(?:\?[^#]*)?$'
       name: wechat-article-ad-local-v3
