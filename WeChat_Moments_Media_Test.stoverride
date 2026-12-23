@@ -1,0 +1,17 @@
+name: 微信朋友圈候选广告素材·测试版 1.0
+desc: 只拦三个候选素材域名。无法移除原生广告卡片。其他 App 也可能受影响，无效或图片视频异常时请停用。
+category: 去广告
+date: '2026-12-23'
+version: '1.0.0'
+
+# 可独立使用，也可与微信 v3.0.1 共用。无需证书或脚本。
+# 用规则模式测试，确保下列规则排在对应的直连规则之前。
+# 只比较新刷出的广告。命中 REJECT 只说明该连接被拒绝。
+rules:
+  - DOMAIN,wxsnsad.tc.qq.com,REJECT
+  - DOMAIN,pgdt.gtimg.cn,REJECT
+  - DOMAIN,pgdt.ugdtimg.com,REJECT
+
+# 候选来源，尚未在当前 iOS 微信实测
+# https://github.com/TG-Twilight/AWAvenue-Ads-Rule/blob/main/AWAvenue-Ads-Rule.txt
+# https://github.com/danding-s/adblock/blob/fd9ce7f373ac3cdb3e555285d1dac5d7c051a15d/adblock.module
