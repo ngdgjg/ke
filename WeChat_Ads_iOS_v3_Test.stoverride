@@ -1,22 +1,22 @@
-# WeChat iOS ad rules, test v3; 2026-12-19.
-# v3.0.1: all URL rewrites use the documented three-field format: regex - action.
-# iOS Stash 3.2.5+ for inline JavaScript. Disable v2 and duplicate article
-# rules while testing. No remote JS, no request or response data logging.
+name: 微信去广告·合并版 v3.1.0
+desc: 公众号文章、顺丰小程序推广及部分广告素材。已含朋友圈素材测试规则，不能移除原生广告卡片。只需启用这一份。
+category: 去广告
+date: '2026-12-23'
+version: '3.1.0'
+
+# 沿用 v3 订阅地址。请停用旧版及独立的朋友圈素材测试覆写。
+# 原有 HTTPS 路径规则需要 MitM。内嵌脚本需要 Stash iOS 3.2.5+。
+# 三条域名规则不依赖 MitM，可能影响其他 App 的素材，尚未真机验证。
+# https://github.com/TG-Twilight/AWAvenue-Ads-Rule/blob/main/AWAvenue-Ads-Rule.txt
+# https://github.com/danding-s/adblock/blob/fd9ce7f373ac3cdb3e555285d1dac5d7c051a15d/adblock.module
+rules:
+  - DOMAIN,wxsnsad.tc.qq.com,REJECT
+  - DOMAIN,pgdt.gtimg.cn,REJECT
+  - DOMAIN,pgdt.ugdtimg.com,REJECT
+
 # Article reference: https://github.com/ShiinaWong/stash-configs/blob/main/docs/wechat-official-accounts-adblock.md
 # Media path reference: https://github.com/ShiinaWong/stash-configs/blob/main/loon/shiina-adblock-supplement.plugin
 # SF endpoint reference: https://github.com/ddgksf2013/Rewrite/blob/master/AdBlock/Applet.conf
-# Scope: known article fields, candidate ad media paths, SF mini-program promotion.
-# Does not remove Moments/Channels cards, change rewards, block shared domains,
-# change login/contacts/payments, or alter WeChat's native protocol.
-# Image directory is a heuristic, not a guaranteed ad-only channel. App may
-# leave a card or retry a media load. Test on device before adopting.
-
-name: 微信去广告·精确验证版 v3.0.1
-desc: 公众号广告字段、特定素材路径和顺丰推广接口；不保证清除朋友圈或视频号卡片。
-category: 去广告
-date: '2026-12-19'
-version: '3.0.1'
-
 http:
   mitm:
     - mp.weixin.qq.com
