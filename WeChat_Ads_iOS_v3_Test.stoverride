@@ -1,8 +1,8 @@
-name: 微信去广告·合并版 v3.1.0
-desc: 公众号文章、顺丰小程序推广及部分广告素材。已含朋友圈素材测试规则，不能移除原生广告卡片。只需启用这一份。
+name: 微信去广告·合并版 v3.2.0
+desc: 公众号文章、顺丰小程序及部分微信广告素材。新增视频、封面和图片路径，无法移除朋友圈原生卡片。仅启用这一份。
 category: 去广告
 date: '2026-12-23'
-version: '3.1.0'
+version: '3.2.0'
 
 # 沿用 v3 订阅地址。请停用旧版及独立的朋友圈素材测试覆写。
 # 原有 HTTPS 路径规则需要 MitM。内嵌脚本需要 Stash iOS 3.2.5+。
@@ -22,15 +22,24 @@ http:
     - mp.weixin.qq.com
     - wximg.wxs.qq.com
     - wxsmw.wxs.qq.com
+    - wxsnsdy.wxs.qq.com
+    - wxsnsdythumb.wxs.qq.com
     - ucmp.sf-express.com
   force-http-engine:
     - 'mp.weixin.qq.com:80'
     - 'wximg.wxs.qq.com:80'
     - 'wxsmw.wxs.qq.com:80'
+    - 'wxsnsdy.wxs.qq.com:80'
+    - 'wxsnsdythumb.wxs.qq.com:80'
     - 'ucmp.sf-express.com:80'
   url-rewrite:
     - '^https?://wximg\.wxs\.qq\.com(?::(?:80|443))?/[0-9]+/[0-9]+/snscosdownload/(?:SH|SZ)/reserved/[A-Za-z0-9_-]+(?:\.(?:jpe?g|png|webp|gif|avif))?(?:\?[^#]*)?$ - reject-img'
     - '^https?://wxsmw\.wxs\.qq\.com(?::(?:80|443))?/[0-9]+/[0-9]+/snssvpdownload/(?:SH|SZ)/reserved/ads_svp_video__[A-Za-z0-9_.-]+\.mp4(?:\?[^#]*)?$ - reject'
+    # 微信 Android 8.0.81 的 mbad_video.txt、mbad_pic.txt 样例。iOS 实际投放待验证。
+    # 只匹配带广告标识的视频和封面。静态图仅匹配样例目录和 48 位十六进制资源名。
+    - '^https?://wxsnsdy\.wxs\.qq\.com(?::(?:80|443))?/[0-9]+/[0-9]+/snssvpdownload/(?:SH|SZ)/reserved/ads_svp_video__[A-Za-z0-9_.-]+\.mp4(?:\?[^#]*)?$ - reject'
+    - '^https?://wxsnsdythumb\.wxs\.qq\.com(?::(?:80|443))?/[0-9]+/[0-9]+/snssvpdownload/(?:SH|SZ)/reserved/ads_svp_video__[A-Za-z0-9_.-]+\.(?:jpe?g|png|webp)(?:\?[^#]*)?$ - reject-img'
+    - '^https?://wxsnsdythumb\.wxs\.qq\.com(?::(?:80|443))?/141/20204/snscosdownload/(?:SH|SZ)/reserved/[A-Fa-f0-9]{48}(?:\?[^#]*)?$ - reject-img'
     - '^https?://ucmp\.sf-express\.com(?::(?:80|443))?/proxy/operation-platform/info-flow-adver/query/?(?:\?[^#]*)?$ - reject-200'
   script:
     - match: '^https?://mp\.weixin\.qq\.com(?::(?:80|443))?/mp/getappmsgad/?(?:\?[^#]*)?$'
