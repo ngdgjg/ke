@@ -1,0 +1,63 @@
+name: TikTok 专用代理
+desc: TikTok 国际版的登录、视频、CDN 和相关海外服务分流；其他流量仍使用原规则。启用后选择可用美国节点。需 Stash 5.1+。
+category: Media
+version: '1.0.0'
+date: '2026-12-30'
+
+proxy-groups:
+  - name: TikTok 专用
+    type: select
+    include-all: true
+    exclude-type: Tailscale
+
+# 参考 v2fly/domain-list-community/data/tiktok 与 blackmatrix7/ios_rule_script
+# 不匹配整个 Akamai 或国内抖音通用域名，不更改原始 MATCH 策略。
+rules:
+  - DOMAIN-SUFFIX,tiktok.com,TikTok 专用
+  - DOMAIN-SUFFIX,tiktokv.com,TikTok 专用
+  - DOMAIN-SUFFIX,tiktokv.us,TikTok 专用
+  - DOMAIN-SUFFIX,tiktokv.eu,TikTok 专用
+  - DOMAIN-SUFFIX,tiktokcdn.com,TikTok 专用
+  - DOMAIN-SUFFIX,tiktokcdn-us.com,TikTok 专用
+  - DOMAIN-SUFFIX,tiktokcdn-eu.com,TikTok 专用
+  - DOMAIN-SUFFIX,tik-tokapi.com,TikTok 专用
+  - DOMAIN-SUFFIX,tiktokd.net,TikTok 专用
+  - DOMAIN-SUFFIX,tiktokd.org,TikTok 专用
+  - DOMAIN-SUFFIX,tiktok-minis.com,TikTok 专用
+  - DOMAIN-SUFFIX,tiktok-row.net,TikTok 专用
+  - DOMAIN-SUFFIX,tiktokeu-cdn.com,TikTok 专用
+  - DOMAIN-SUFFIX,tiktokglobalshopv.com,TikTok 专用
+  - DOMAIN-SUFFIX,tiktokminis.us,TikTok 专用
+  - DOMAIN-SUFFIX,tiktokrow-cdn.com,TikTok 专用
+  - DOMAIN-SUFFIX,tiktokshop.com,TikTok 专用
+  - DOMAIN-SUFFIX,tiktokstaticb.com,TikTok 专用
+  - DOMAIN-SUFFIX,tiktokvapp.com,TikTok 专用
+  - DOMAIN-SUFFIX,tiktokw.eu,TikTok 专用
+  - DOMAIN-SUFFIX,tiktokw.us,TikTok 专用
+  - DOMAIN-SUFFIX,tiktokmusic.app,TikTok 专用
+  - DOMAIN-SUFFIX,ttcdn-us.com,TikTok 专用
+  - DOMAIN-SUFFIX,ttlivecdn.com,TikTok 专用
+  - DOMAIN-SUFFIX,ttoverseaus.net,TikTok 专用
+  - DOMAIN-SUFFIX,ttwstatic.com,TikTok 专用
+  - DOMAIN-SUFFIX,musical.ly,TikTok 专用
+  - DOMAIN-SUFFIX,muscdn.com,TikTok 专用
+  - DOMAIN-SUFFIX,bytedapm.com,TikTok 专用
+  - DOMAIN-SUFFIX,byteoversea.com,TikTok 专用
+  - DOMAIN-SUFFIX,byteintlapi.com,TikTok 专用
+  - DOMAIN-SUFFIX,bytegecko-i18n.com,TikTok 专用
+  - DOMAIN-SUFFIX,sgpstatp.com,TikTok 专用
+  - DOMAIN-SUFFIX,ttwebview.com,TikTok 专用
+  - DOMAIN-SUFFIX,tiktokcdn-us.com.edgesuite.net,TikTok 专用
+  - DOMAIN-SUFFIX,tiktokcdn.com.akamaized.net,TikTok 专用
+  - DOMAIN-SUFFIX,tiktokcdn.com.edgesuite.net,TikTok 专用
+  - DOMAIN-SUFFIX,tiktokv.com.edgekey.net,TikTok 专用
+  - DOMAIN-SUFFIX,tiktokv.com.edgesuite.net,TikTok 专用
+  - DOMAIN,p16-tiktokcdn-com.akamaized.net,TikTok 专用
+  - DOMAIN,p16-tiktok-dm-sticker-sign-sg.ibyteimg.com,TikTok 专用
+  - DOMAIN,lf16-effectcdn.byteeffecttos-g.com,TikTok 专用
+  - DOMAIN,lf16-pkgcdn.pitaya-clientai.com,TikTok 专用
+  - DOMAIN,roovza-launches.appsflyersdk.com,TikTok 专用
+  - DOMAIN,roovza.inapps.appsflyersdk.com,TikTok 专用
+  - DOMAIN,roovza.launches.appsflyersdk.com,TikTok 专用
+  - DOMAIN,roovza.skadsdk.appsflyersdk.com,TikTok 专用
+  - DOMAIN-KEYWORD,tiktok,TikTok 专用
