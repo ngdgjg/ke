@@ -1,7 +1,7 @@
 name: TikTok 专用代理
-desc: TikTok 国际版的登录、视频、CDN 和相关海外服务分流；其他流量仍使用原规则。启用后选择可用美国节点。需 Stash 5.1+。
+desc: TikTok 国际版的登录、个人主页、头像、视频、CDN 和相关海外服务分流；其他流量仍使用原规则。启用后选择可用美国节点。需 Stash 5.1+。
 category: Media
-version: '1.0.0'
+version: '1.0.1'
 date: '2026-12-30'
 
 proxy-groups:
@@ -60,4 +60,10 @@ rules:
   - DOMAIN,roovza.inapps.appsflyersdk.com,TikTok 专用
   - DOMAIN,roovza.launches.appsflyersdk.com,TikTok 专用
   - DOMAIN,roovza.skadsdk.appsflyersdk.com,TikTok 专用
+  - DOMAIN-SUFFIX,ibytedtos.com,TikTok 专用
+  - DOMAIN-SUFFIX,ibyteimg.com,TikTok 专用
+  - DOMAIN-SUFFIX,ipstatp.com,TikTok 专用
+  - DOMAIN-SUFFIX,isnssdk.com,TikTok 专用
+  - DOMAIN-SUFFIX,byteoversea.net,TikTok 专用
+  - DOMAIN-SUFFIX,sgsnssdk.com,TikTok 专用
   - DOMAIN-KEYWORD,tiktok,TikTok 专用
