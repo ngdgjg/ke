@@ -1,7 +1,7 @@
 name: Muse 专用代理
-desc: Meta Muse 及相关登录、聊天和媒体域名单独分流；其他流量维持原配置。启用后在 Muse 策略组内选择美国节点。需 Stash 5.1+。
+desc: Meta Muse 及相关登录、聊天、动态、云端服务和媒体域名单独分流；其他流量维持原配置。启用后在 Muse 策略组内选择美国节点。需 Stash 5.1+。
 category: AI
-version: '1.0.0'
+version: '1.0.1'
 date: '2026-12-30'
 
 proxy-groups:
@@ -14,6 +14,7 @@ proxy-groups:
 rules:
   - DOMAIN-SUFFIX,muse.ai,Muse
   - DOMAIN-SUFFIX,meta.ai,Muse
+  - DOMAIN-SUFFIX,metaaivm.com,Muse
   - DOMAIN-SUFFIX,meta.com,Muse
   - DOMAIN-SUFFIX,metaaiusercontent.com,Muse
   - DOMAIN-SUFFIX,ecto1usercontent.com,Muse
