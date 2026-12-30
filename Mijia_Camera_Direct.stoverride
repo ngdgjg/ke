@@ -1,0 +1,17 @@
+name: 米家摄像头通话直连
+desc: 小米米家相关域名直连，摄像头 io.mi.com P2P 域名返回真实 DNS 地址，改善实时通话兼容性。不改变其他流量、全局 DNS 或局域网规则。
+category: Network
+version: '1.0.0'
+date: '2026-12-30'
+
+# 仅补充米家相关规则，保留原有配置和其他覆写。
+rules:
+  - DOMAIN-SUFFIX,mi.com,DIRECT
+  - DOMAIN-SUFFIX,xiaomi.com,DIRECT
+  - DOMAIN-SUFFIX,mi-img.com,DIRECT
+  - DOMAIN-SUFFIX,mijia.com,DIRECT
+
+# P2P 域名避免虚拟 IP；其他域名仍按原 DNS 配置处理。
+dns:
+  fake-ip-filter:
+    - '+.io.mi.com'
