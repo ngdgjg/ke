@@ -1,0 +1,27 @@
+name: Muse 专用代理
+desc: Meta Muse 及相关登录、聊天和媒体域名单独分流；其他流量维持原配置。启用后在 Muse 策略组内选择美国节点。需 Stash 5.1+。
+category: AI
+version: '1.0.0'
+date: '2026-12-30'
+
+proxy-groups:
+  - name: Muse
+    type: select
+    include-all: true
+    exclude-type: Tailscale
+
+# Stash 默认将覆写规则插入原规则之前，不替换原规则或兜底策略。
+rules:
+  - DOMAIN-SUFFIX,muse.ai,Muse
+  - DOMAIN-SUFFIX,meta.ai,Muse
+  - DOMAIN-SUFFIX,meta.com,Muse
+  - DOMAIN-SUFFIX,metaaiusercontent.com,Muse
+  - DOMAIN-SUFFIX,ecto1usercontent.com,Muse
+  - DOMAIN-SUFFIX,facebook.com,Muse
+  - DOMAIN-SUFFIX,facebook.net,Muse
+  - DOMAIN-SUFFIX,fbcdn.net,Muse
+  - DOMAIN-SUFFIX,fbsbx.com,Muse
+  - DOMAIN-SUFFIX,instagram.com,Muse
+  - DOMAIN-SUFFIX,cdninstagram.com,Muse
+  - DOMAIN-SUFFIX,cdn.whatsapp.net,Muse
+  - DOMAIN,meta-agents-apps.workers.dev,Muse
